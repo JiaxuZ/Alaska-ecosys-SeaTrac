@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="en">
+<!-- Chosen Palette: Vibrant Arctic Ocean (Deep Navy, Ice Blue, Bright Cyan, Amber, Rose) -->
+<!-- Application Structure Plan: A scrolling, interactive dashboard designed to logically unpack the complex payload and logistical updates. Section 1 (Mission & Platform) sets the temporal and physical context. Section 2 (Payload Explorer) uses a dashboard interaction pattern to allow deep-dives into dense technical specs (like the EK80 trade-offs and Winch) without overwhelming the user. Section 3 (Optical Scenarios) employs an interactive toggle to directly answer the strategic 'RAMSES' question. Section 4 (Airborne Synergy) uses a visual hierarchy diagram to explain multi-platform data scaling. -->
+<!-- Visualization & Content Choices: 
+- Mission Timeline -> Goal: Organize/Change -> CSS Flex Grid -> Clearly contrasts the 2027 pilot vs 2028 extended operations without complex charting. No SVG.
+- Payload Explorer -> Goal: Compare/Inform -> Donut Chart (Chart.js) -> Shows the composition of the PEML SeaTrac payload. Interactive segments reveal detailed text on EK80 power/drag trade-offs and winch capabilities. No SVG.
+- Optical Capabilities -> Goal: Compare -> Grouped Bar Chart (Chart.js) -> Evaluates Hyper-a, Hyper-bb, and legacy ac-s. Implements mandatory label wrapping and tooltip config. No SVG.
+- RAMSES Evaluation -> Goal: Inform/Organize -> Interactive Toggle -> JS-driven text swapping to explicitly evaluate the scientific value of deploying with vs. without the RAMSES sensor. No SVG.
+- Airborne Synergy -> Goal: Relationships -> HTML/CSS Block Diagram -> Visualizes the spatial resolution bridge from Satellite -> Twin Otter -> ASV. No SVG or Mermaid used. -->
+<!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SeaTrac ASV Alaska Payload & Strategy Update</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body {
+            background-color: #F8FAFC;
+            color: #1E293B;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            overflow-x: hidden;
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 350px;
+            max-height: 400px;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 400px;
+            }
+        }
+        .glass-card {
+            background: #FFFFFF;
+            border: 1px solid #E2E8F0;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
+            border-radius: 0.75rem;
+        }
+        .nav-link.active {
+            color: #0284C7;
+            border-bottom: 3px solid #0284C7;
+            font-weight: 700;
+        }
+        .toggle-btn.active {
+            background-color: #0284C7;
+            color: #FFFFFF;
+            border-color: #0284C7;
+        }
+        .payload-btn.active {
+            background-color: #E0F2FE;
+            color: #0369A1;
+            border-color: #38BDF8;
+        }
+    </style>
+</head>
+<body class="antialiased pb-24">
+
+    <header class="bg-white border-b border-gray-200 sticky top-0 z-50 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col md:flex-row justify-between items-center gap-4">
+            <div>
+                <h1 class="text-2xl font-extrabold text-slate-900 tracking-tight">SeaTrac ASV Update</h1>
+                <p class="text-xs text-sky-600 uppercase tracking-widest font-bold">Alaska Deployment Architecture</p>
+            </div>
+            <nav class="flex gap-4 overflow-x-auto w-full md:w-auto pb-2 md:pb-0 scrollbar-hide">
+                <a href="#mission" class="nav-link active text-sm font-medium text-slate-600 hover:text-sky-600 whitespace-nowrap pb-1">Mission & Platform</a>
+                <a href="#payload" class="nav-link text-sm font-medium text-slate-600 hover:text-sky-600 whitespace-nowrap pb-1">Payload Explorer</a>
+                <a href="#optics" class="nav-link text-sm font-medium text-slate-600 hover:text-sky-600 whitespace-nowrap pb-1">Optical Evaluation</a>
+                <a href="#synergy" class="nav-link text-sm font-medium text-slate-600 hover:text-sky-600 whitespace-nowrap pb-1">Airborne Synergy</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-16">
+
+        <section id="mission" class="scroll-mt-28">
+            <div class="mb-8">
+                <h2 class="text-3xl font-extrabold text-slate-900 mb-3">Mission Timeline & Platform Infrastructure</h2>
+                <p class="text-slate-600 text-lg max-w-4xl leading-relaxed">
+                    This section outlines the chronological phases for the Nome, Alaska deployments and details the structural capabilities of the modified PEML SeaTrac platform. Understanding the baseline platform is essential before evaluating the specialized instrument payloads.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+                
+                <div class="lg:col-span-7 glass-card p-6 md:p-8">
+                    <h3 class="text-xl font-bold text-slate-800 mb-6 border-b border-slate-100 pb-2">Deployment Schedule: Nome, AK</h3>
+                    <div class="flex flex-col md:flex-row gap-6 relative">
+                        
+                        <div class="flex-1 bg-sky-50 p-6 rounded-xl border-t-4 border-sky-500 relative z-10 shadow-sm transition hover:shadow-md">
+                            <div class="text-sky-600 font-black text-3xl mb-1">2027</div>
+                            <div class="font-bold text-slate-800 mb-3 text-lg">Pilot Deployment</div>
+                            <ul class="text-sm text-slate-600 space-y-2">
+                                <li class="flex items-start gap-2"><span class="text-sky-500 font-bold">&#10003;</span> <strong>Timing:</strong> July & August</li>
+                                <li class="flex items-start gap-2"><span class="text-sky-500 font-bold">&#10003;</span> <strong>Duration:</strong> 7 to 14 days</li>
+                                <li class="flex items-start gap-2"><span class="text-sky-500 font-bold">&#10003;</span> <strong>Objectives:</strong> Platform shakedown, initial data matchup testing, and validation of the new EK80 keel hydrodynamics.</li>
+                            </ul>
+                        </div>
+
+                        <div class="flex-1 bg-amber-50 p-6 rounded-xl border-t-4 border-amber-500 relative z-10 shadow-sm transition hover:shadow-md">
+                            <div class="text-amber-600 font-black text-3xl mb-1">2028</div>
+                            <div class="font-bold text-slate-800 mb-3 text-lg">Extended Operations</div>
+                            <ul class="text-sm text-slate-600 space-y-2">
+                                <li class="flex items-start gap-2"><span class="text-amber-500 font-bold">&#10003;</span> <strong>Timing:</strong> July & August</li>
+                                <li class="flex items-start gap-2"><span class="text-amber-500 font-bold">&#10003;</span> <strong>Duration:</strong> 3 to 4 weeks</li>
+                                <li class="flex items-start gap-2"><span class="text-amber-500 font-bold">&#10003;</span> <strong>Objectives:</strong> Sustained data acquisition, synchronized overflights, and comprehensive spatial mapping.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="lg:col-span-5 glass-card p-6 md:p-8 bg-slate-800 text-white border-none">
+                    <h3 class="text-xl font-bold text-white mb-4 border-b border-slate-600 pb-2">PEML SeaTrac Base Configuration</h3>
+                    <p class="text-sm text-slate-300 mb-6 leading-relaxed">
+                        The platform is a specialized modification by PEML designed to support both atmospheric and complex water column profiling, moving beyond standard surface-only ASV capabilities.
+                    </p>
+                    <div class="space-y-4">
+                        <div class="flex items-start gap-4 bg-slate-700 p-4 rounded-lg">
+                            <div class="text-sky-400 text-2xl mt-1">&#9729;&#65039;</div>
+                            <div>
+                                <h4 class="font-bold text-md text-white">Full Meteorological Sensor</h4>
+                                <p class="text-xs text-slate-300 mt-1">Provides continuous surface weather and atmospheric condition logging.</p>
+                            </div>
+                        </div>
+                        <div class="flex items-start gap-4 bg-slate-700 p-4 rounded-lg">
+                            <div class="text-sky-400 text-2xl mt-1">&#8645;</div>
+                            <div>
+                                <h4 class="font-bold text-md text-white">Profiling Winch System</h4>
+                                <p class="text-xs text-slate-300 mt-1">Enables vertical water column casts. Integrates CTD (Conductivity, Temp, Depth), DO (Dissolved Oxygen), and AML-3 (Chlorophyll) sensors.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <section id="payload" class="scroll-mt-28">
+            <div class="mb-8">
+                <h2 class="text-3xl font-extrabold text-slate-900 mb-3">Interactive Payload Explorer</h2>
+                <p class="text-slate-600 text-lg max-w-4xl leading-relaxed">
+                    Explore the distribution of the scientific payload. Select segments of the donut chart or use the navigation buttons below to review the engineering constraints and scientific rationale for each major component—with a specific focus on the newly proposed EK80 integration.
+                </p>
+            </div>
+
+            <div class="glass-card p-6 grid grid-cols-1 lg:grid-cols-2 gap-8 items-stretch">
+                
+                <div class="flex flex-col items-center justify-center p-4 border-r border-slate-100">
+                    <div class="chart-container w-full">
+                        <canvas id="payloadChart"></canvas>
+                    </div>
+                    <div class="flex flex-wrap justify-center gap-2 mt-6 w-full">
+                        <button onclick="switchPayloadView('ek80')" id="btn-ek80" class="payload-btn active px-4 py-2 text-sm font-bold rounded border bg-white text-slate-600 hover:bg-slate-50 transition">EK80 Acoustic</button>
+                        <button onclick="switchPayloadView('winch')" id="btn-winch" class="payload-btn px-4 py-2 text-sm font-bold rounded border bg-white text-slate-600 hover:bg-slate-50 transition">Profiling Winch</button>
+                        <button onclick="switchPayloadView('optics')" id="btn-optics" class="payload-btn px-4 py-2 text-sm font-bold rounded border bg-white text-slate-600 hover:bg-slate-50 transition">Optics & IFCB</button>
+                    </div>
+                </div>
+
+                <div class="p-4 flex flex-col justify-center min-h-[400px]">
+                    
+                    <div id="content-ek80" class="payload-content block animate-fade-in">
+                        <div class="inline-block px-3 py-1 bg-rose-100 text-rose-700 font-bold text-xs rounded-full mb-3 uppercase tracking-wide">Trophic Support Sensor</div>
+                        <h4 class="text-3xl font-extrabold text-slate-800 mb-4">EK80 Echosounder</h4>
+                        <p class="text-sm text-slate-600 mb-6 leading-relaxed">
+                            Essential for detecting zooplankton and fish. The electronics package is approximately the size of a toaster and draws ~1/3 Amp at 12V.
+                        </p>
+                        
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
+                            <div class="bg-slate-50 p-4 rounded-lg border border-slate-200">
+                                <h5 class="font-bold text-slate-800 text-sm mb-2 flex items-center gap-2"><span class="text-sky-500">&#9881;&#65039;</span> Operational Modes</h5>
+                                <div class="space-y-3 text-xs text-slate-600">
+                                    <div>
+                                        <strong class="text-slate-800 block">Autonomous Mode:</strong> Uses built-in controller via serial commands. Records to USB. <em>Benefit:</em> Lower power, allows duty cycling. <em>Con:</em> Less real-time data output.
+                                    </div>
+                                    <div>
+                                        <strong class="text-slate-800 block">PC-Controlled:</strong> <em>Benefit:</em> Full access to data files. <em>Con:</em> Higher power consumption.
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="bg-rose-50 p-4 rounded-lg border border-rose-200">
+                                <h5 class="font-bold text-rose-800 text-sm mb-2 flex items-center gap-2"><span class="text-rose-500">&#9888;&#65039;</span> Keel Drag Penalty</h5>
+                                <p class="text-xs text-slate-700 leading-relaxed">
+                                    Requires fabrication of a new, larger keel to house the transducer and a different lead bulb.
+                                </p>
+                                <ul class="mt-2 text-xs font-mono text-rose-700 bg-white p-2 rounded border border-rose-100">
+                                    <li>L: 416 mm</li>
+                                    <li>W: 172 mm</li>
+                                    <li>H: 94 mm</li>
+                                    <li>Wt: 2.3 kg (in water)</li>
+                                </ul>
+                                <p class="text-xs font-bold text-rose-800 mt-2">Impact: Increased drag reduces ASV efficiency.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="content-winch" class="payload-content hidden animate-fade-in">
+                        <div class="inline-block px-3 py-1 bg-sky-100 text-sky-700 font-bold text-xs rounded-full mb-3 uppercase tracking-wide">Physical & Bio Parameters</div>
+                        <h4 class="text-3xl font-extrabold text-slate-800 mb-4">Profiling Winch Suite</h4>
+                        <p class="text-sm text-slate-600 mb-6 leading-relaxed">
+                            The winch allows the SeaTrac to perform vertical casts, providing critical depth-resolved profiles rather than just surface measurements.
+                        </p>
+                        <ul class="space-y-3">
+                            <li class="bg-white p-4 rounded-lg border border-slate-200 shadow-sm flex items-center gap-4">
+                                <div class="bg-sky-100 text-sky-600 w-10 h-10 rounded-full flex items-center justify-center font-bold text-lg">C</div>
+                                <div>
+                                    <strong class="block text-slate-800">CTD</strong>
+                                    <span class="text-xs text-slate-500">Conductivity, Temperature, Depth profiles.</span>
+                                </div>
+                            </li>
+                            <li class="bg-white p-4 rounded-lg border border-slate-200 shadow-sm flex items-center gap-4">
+                                <div class="bg-sky-100 text-sky-600 w-10 h-10 rounded-full flex items-center justify-center font-bold text-lg">O</div>
+                                <div>
+                                    <strong class="block text-slate-800">Dissolved Oxygen (DO)</strong>
+                                    <span class="text-xs text-slate-500">Identifying hypoxic zones and biological activity.</span>
+                                </div>
+                            </li>
+                            <li class="bg-white p-4 rounded-lg border border-slate-200 shadow-sm flex items-center gap-4">
+                                <div class="bg-green-100 text-green-600 w-10 h-10 rounded-full flex items-center justify-center font-bold text-lg">Chl</div>
+                                <div>
+                                    <strong class="block text-slate-800">AML-3 Fluorometer</strong>
+                                    <span class="text-xs text-slate-500">Chlorophyll profiles to locate subsurface phytoplankton maxima.</span>
+                                </div>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <div id="content-optics" class="payload-content hidden animate-fade-in">
+                        <div class="inline-block px-3 py-1 bg-amber-100 text-amber-700 font-bold text-xs rounded-full mb-3 uppercase tracking-wide">HAB & Phytoplankton</div>
+                        <h4 class="text-3xl font-extrabold text-slate-800 mb-4">Optical & Imaging</h4>
+                        <p class="text-sm text-slate-600 mb-6 leading-relaxed">
+                            Combining visual identification with inherent optical properties to track Harmful Algal Blooms (HABs) and community distributions.
+                        </p>
+                        <div class="bg-white p-5 rounded-lg border border-slate-200 shadow-sm mb-4">
+                            <h5 class="font-bold text-slate-800 mb-1">Imaging FlowCytobot (IFCB)</h5>
+                            <p class="text-xs text-slate-600">Provides continuous, high-resolution automated imaging and classification of phytoplankton cells in-situ.</p>
+                        </div>
+                        <div class="bg-amber-50 p-5 rounded-lg border border-amber-200 shadow-sm">
+                            <h5 class="font-bold text-amber-800 mb-1">Optical Sensors (Hyper/ac-s/RAMSES)</h5>
+                            <p class="text-xs text-amber-700">Detailed trade-off analysis regarding scattering, absorption, and surface reflectance is addressed in the next section.</p>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+        <section id="optics" class="scroll-mt-28">
+            <div class="mb-8">
+                <h2 class="text-3xl font-extrabold text-slate-900 mb-3">Optical Evaluation & The RAMSES Dilemma</h2>
+                <p class="text-slate-600 text-lg max-w-4xl leading-relaxed">
+                    This section compares the capabilities of inherent optical property (IOP) sensors. Crucially, it evaluates the strategic scientific value of the payload if the RAMSES sensor (which presents significant mechanical integration challenges) is excluded.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8 items-stretch">
+                <div class="glass-card p-6 flex flex-col">
+                    <h3 class="text-xl font-bold text-slate-800 mb-2">IOP Sensor Trade-offs</h3>
+                    <p class="text-sm text-slate-500 mb-4">Comparing measurement capabilities across absorption, attenuation, and scattering.</p>
+                    <div class="chart-container flex-grow flex items-center justify-center w-full">
+                        <canvas id="iopChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="glass-card p-6 flex flex-col justify-between">
+                    <div>
+                        <h3 class="text-xl font-bold text-slate-800 mb-3">RAMSES Feasibility & Value</h3>
+                        <p class="text-sm text-slate-600 mb-4 leading-relaxed">
+                            <strong>The Engineering Challenge:</strong> RAMSES requires surface mounting to measure Remote Sensing Reflectance (Rrs). On the SeaTrac, we must devise a method to prevent seaspray and keep the lenses clean during continuous autonomous operation.
+                        </p>
+                        <p class="text-sm text-slate-600 mb-6 leading-relaxed font-semibold">
+                            Question: If we only include Hyper-a and Hyper-bb without RAMSES, is it still valuable?
+                        </p>
+                    </div>
+                    
+                    <div class="bg-slate-50 rounded-xl border border-slate-200 overflow-hidden shadow-inner">
+                        <div class="flex">
+                            <button id="toggle-with" onclick="updateScenario('with')" class="toggle-btn active flex-1 py-4 text-sm font-bold text-center border-b-2 border-r border-slate-200 transition">Scenario: With RAMSES</button>
+                            <button id="toggle-without" onclick="updateScenario('without')" class="toggle-btn flex-1 py-4 text-sm font-bold text-center text-slate-500 bg-white border-b-2 border-transparent hover:bg-slate-50 transition">Scenario: Without RAMSES</button>
+                        </div>
+                        <div class="p-6 h-[220px] overflow-y-auto">
+                            <div id="desc-with" class="block animate-fade-in text-sm text-slate-700 leading-relaxed">
+                                <strong class="text-sky-600 text-lg block mb-2">Complete Satellite Match-up</strong>
+                                Including RAMSES provides the Apparent Optical Property (AOP) of <strong>Remote Sensing Reflectance (Rrs)</strong>. This is exactly what the satellite estimates after atmospheric correction. Having RAMSES allows us to directly validate the atmospheric correction algorithms. <em>Requirement: Complex engineering for lens washing/protection.</em>
+                            </div>
+                            <div id="desc-without" class="hidden animate-fade-in text-sm text-slate-700 leading-relaxed">
+                                <strong class="text-emerald-600 text-lg block mb-2">Highly Valuable (IOP Focused)</strong>
+                                <strong>Yes, it is still extremely valuable.</strong> While we lose the direct Rrs atmospheric validation, the Hyper-a (absorption) and Hyper-bb (backscattering) provide continuous, high-quality Inherent Optical Properties. These IOPs are the critical ground-truth needed to validate the <strong>bio-optical algorithms</strong>—the math that converts the satellite's light signal into actual biological data products (like Chlorophyll-a or Carbon).
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="synergy" class="scroll-mt-28">
+            <div class="mb-8">
+                <h2 class="text-3xl font-extrabold text-slate-900 mb-3">Airborne Synergy: Arctic AIR Overflights</h2>
+                <p class="text-slate-600 text-lg max-w-4xl leading-relaxed">
+                    Evaluating the immense added value of coordinating SeaTrac ASV point-measurements with Twin Otter aircraft flights carrying the Pika L hyperspectral imager. This nested approach bridges the gap between massive satellite pixels and localized surface data.
+                </p>
+            </div>
+
+            <div class="glass-card p-8 md:p-12 text-center bg-gradient-to-b from-white to-sky-50">
+                
+                <div class="flex flex-col md:flex-row items-center justify-center gap-6 mb-12">
+                    
+                    <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm w-full md:w-1/3 z-10">
+                        <div class="text-5xl mb-3">&#128430;&#65039;</div>
+                        <h4 class="font-black text-slate-800 text-lg uppercase tracking-wide">Satellite</h4>
+                        <p class="text-xs text-slate-500 mt-2 font-mono bg-slate-100 p-1 rounded">Res: ~300m - 1km</p>
+                        <p class="text-sm text-slate-600 mt-3">Broadest coverage. Signal heavily degraded by the atmosphere.</p>
+                    </div>
+
+                    <div class="hidden md:flex flex-col items-center">
+                        <div class="w-16 h-1 bg-sky-300"></div>
+                        <div class="text-sky-500 text-xl font-black rotate-90 md:rotate-0 mt-[-10px]">&rarr;</div>
+                    </div>
+
+                    <div class="bg-sky-600 p-6 rounded-xl border border-sky-700 shadow-xl w-full md:w-1/3 z-20 transform md:scale-110 relative">
+                        <div class="absolute -top-3 -right-3 bg-amber-400 text-amber-900 text-xs font-bold px-2 py-1 rounded-full shadow border border-amber-300">Added Value</div>
+                        <div class="text-6xl mb-3">&#9992;&#65039;</div>
+                        <h4 class="font-black text-white text-xl uppercase tracking-wide">Twin Otter</h4>
+                        <p class="text-xs text-sky-200 mt-2 font-mono bg-sky-800 p-1 rounded">Payload: Pika L HS</p>
+                        <p class="text-sm text-white mt-3 font-medium">Flies below atmosphere. Captures high-res ocean color bridging satellite and ASV.</p>
+                    </div>
+
+                    <div class="hidden md:flex flex-col items-center">
+                        <div class="w-16 h-1 bg-sky-300"></div>
+                        <div class="text-sky-500 text-xl font-black rotate-90 md:rotate-0 mt-[-10px]">&rarr;</div>
+                    </div>
+
+                    <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm w-full md:w-1/3 z-10">
+                        <div class="text-5xl mb-3">&#9973;&#65039;</div>
+                        <h4 class="font-black text-slate-800 text-lg uppercase tracking-wide">SeaTrac ASV</h4>
+                        <p class="text-xs text-slate-500 mt-2 font-mono bg-slate-100 p-1 rounded">Res: Point Data</p>
+                        <p class="text-sm text-slate-600 mt-3">High accuracy, multi-parameter ground truth (IOPs, IFCB, CTD).</p>
+                    </div>
+
+                </div>
+
+                <div class="max-w-3xl mx-auto bg-white border border-sky-100 shadow-sm rounded-xl p-6 text-left">
+                    <h4 class="font-bold text-slate-800 text-lg mb-4 border-b border-slate-100 pb-2">Strategic Advantages of Pika L Integration:</h4>
+                    <ul class="space-y-4 text-sm text-slate-700">
+                        <li class="flex items-start gap-3">
+                            <span class="text-sky-500 font-black text-lg mt-[-2px]">&bull;</span>
+                            <div>
+                                <strong class="text-slate-900">Resolving Sub-pixel Patchiness:</strong> Satellite pixels aggregate vast areas. The Twin Otter's high-resolution imagery reveals fine-scale HAB and phytoplankton patchiness that the ASV measures at a single point, contextualizing the ASV data.
+                            </div>
+                        </li>
+                        <li class="flex items-start gap-3">
+                            <span class="text-sky-500 font-black text-lg mt-[-2px]">&bull;</span>
+                            <div>
+                                <strong class="text-slate-900">Atmospheric Correction Bypass:</strong> By flying under the clouds/atmosphere, Pika L data can be compared to ASV ground-truth to isolate and validate in-water algorithms, independent of satellite atmospheric correction errors.
+                            </div>
+                        </li>
+                        <li class="flex items-start gap-3">
+                            <span class="text-sky-500 font-black text-lg mt-[-2px]">&bull;</span>
+                            <div>
+                                <strong class="text-slate-900">Spatial Scaling:</strong> It provides the critical mathematical "bridge" to scale up the high-fidelity, localized SeaTrac data to the broader regional scale monitored by satellites.
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        // Utility: Label Wrapping function as required
+        function wrapLabel(label, maxChars = 16) {
+            if (label.length <= maxChars) return label;
+            const words = label.split(' ');
+            const lines = [];
+            let currentLine = '';
+
+            for (const word of words) {
+                if ((currentLine + word).length > maxChars) {
+                    if (currentLine.trim() !== '') lines.push(currentLine.trim());
+                    currentLine = word + ' ';
+                } else {
+                    currentLine += word + ' ';
+                }
+            }
+            if (currentLine.trim() !== '') lines.push(currentLine.trim());
+            return lines;
+        }
+
+        // Global Chart instances
+        let payloadChartInstance = null;
+        let iopChartInstance = null;
+
+        // Tooltip Configuration snippet as required
+        const mandatoryTooltipConfig = {
+            callbacks: {
+                title: function(tooltipItems) {
+                    const item = tooltipItems[0];
+                    let label = item.chart.data.labels[item.dataIndex];
+                    if (Array.isArray(label)) {
+                        return label.join(' ');
+                    } else {
+                        return label;
+                    }
+                }
+            },
+            backgroundColor: 'rgba(15, 23, 42, 0.9)',
+            titleColor: '#F8FAFC',
+            bodyColor: '#CBD5E1',
+            padding: 12,
+            titleFont: { size: 14, weight: 'bold' }
+        };
+
+        // Initialize Charts on Load
+        document.addEventListener('DOMContentLoaded', () => {
+            initPayloadChart();
+            initIOPChart();
+            
+            // Highlight nav on scroll
+            const sections = document.querySelectorAll('section');
+            const navLinks = document.querySelectorAll('.nav-link');
+            
+            window.addEventListener('scroll', () => {
+                let current = '';
+                sections.forEach(section => {
+                    const sectionTop = section.offsetTop;
+                    if (scrollY >= sectionTop - 150) {
+                        current = section.getAttribute('id');
+                    }
+                });
+                navLinks.forEach(link => {
+                    link.classList.remove('active');
+                    if (link.getAttribute('href').includes(current)) {
+                        link.classList.add('active');
+                    }
+                });
+            });
+        });
+
+        // Initialize Donut Chart (Payload)
+        function initPayloadChart() {
+            const ctx = document.getElementById('payloadChart').getContext('2d');
+            const rawLabels = ['EK80 Echosounder', 'Profiling Winch Suite', 'Imaging FlowCytobot', 'Optical Sensors', 'Met Sensor'];
+            const processedLabels = rawLabels.map(l => wrapLabel(l));
+
+            payloadChartInstance = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: processedLabels,
+                    datasets: [{
+                        data: [25, 30, 15, 20, 10], // Representative proportions
+                        backgroundColor: [
+                            '#F43F5E', // Rose (EK80)
+                            '#0EA5E9', // Sky (Winch)
+                            '#F59E0B', // Amber (IFCB)
+                            '#8B5CF6', // Violet (Optics)
+                            '#94A3B8'  // Slate (Met)
+                        ],
+                        borderWidth: 2,
+                        borderColor: '#FFFFFF',
+                        hoverOffset: 8
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '65%',
+                    onClick: (event, elements) => {
+                        if (elements.length > 0) {
+                            const idx = elements[0].index;
+                            if (idx === 0) switchPayloadView('ek80');
+                            if (idx === 1) switchPayloadView('winch');
+                            if (idx === 2 || idx === 3) switchPayloadView('optics');
+                        }
+                    },
+                    plugins: {
+                        tooltip: mandatoryTooltipConfig,
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                padding: 20,
+                                font: { family: 'Segoe UI', size: 12 },
+                                color: '#334155',
+                                usePointStyle: true
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Initialize Bar Chart (IOPs)
+        function initIOPChart() {
+            const ctx = document.getElementById('iopChart').getContext('2d');
+            const rawLabels = ['Total Absorption (a)', 'Total Attenuation (c)', 'Volume Scattering (140deg)', 'Backscattering (bbp)'];
+            const processedLabels = rawLabels.map(l => wrapLabel(l));
+
+            iopChartInstance = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: processedLabels,
+                    datasets: [
+                        {
+                            label: 'Hyper-a',
+                            data: [1, 0, 0, 0],
+                            backgroundColor: 'rgba(56, 189, 248, 0.8)', // Sky
+                            borderColor: '#38BDF8',
+                            borderWidth: 1,
+                            borderRadius: 4
+                        },
+                        {
+                            label: 'Hyper-bb',
+                            data: [0, 0, 1, 1],
+                            backgroundColor: 'rgba(244, 63, 94, 0.8)', // Rose
+                            borderColor: '#F43F5E',
+                            borderWidth: 1,
+                            borderRadius: 4
+                        },
+                        {
+                            label: 'ac-s (Legacy)',
+                            data: [1, 1, 0, 0],
+                            backgroundColor: 'rgba(148, 163, 184, 0.8)', // Slate
+                            borderColor: '#94A3B8',
+                            borderWidth: 1,
+                            borderRadius: 4
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 1.2,
+                            ticks: { display: false },
+                            grid: { color: '#E2E8F0' },
+                            title: {
+                                display: true,
+                                text: 'Measurement Capability',
+                                color: '#475569',
+                                font: { size: 12, weight: 'bold' }
+                            }
+                        },
+                        x: {
+                            ticks: { color: '#475569', font: { size: 11 } },
+                            grid: { display: false }
+                        }
+                    },
+                    plugins: {
+                        tooltip: mandatoryTooltipConfig,
+                        legend: {
+                            labels: { color: '#475569', font: { size: 12 }, usePointStyle: true, boxWidth: 8 }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Interaction Logic: Payload Explorer
+        function switchPayloadView(sectionId) {
+            // Reset buttons
+            document.querySelectorAll('.payload-btn').forEach(btn => {
+                btn.classList.remove('active', 'bg-sky-100', 'text-sky-700', 'border-sky-400');
+                btn.classList.add('bg-white', 'text-slate-600');
+            });
+            // Activate clicked button
+            const activeBtn = document.getElementById('btn-' + sectionId);
+            activeBtn.classList.remove('bg-white', 'text-slate-600');
+            activeBtn.classList.add('active', 'bg-sky-100', 'text-sky-700', 'border-sky-400');
+
+            // Hide all content blocks
+            document.querySelectorAll('.payload-content').forEach(content => {
+                content.classList.add('hidden');
+                content.classList.remove('block');
+            });
+            // Show selected content block
+            const activeContent = document.getElementById('content-' + sectionId);
+            activeContent.classList.remove('hidden');
+            activeContent.classList.add('block');
+        }
+
+        // Interaction Logic: RAMSES Toggle
+        function updateScenario(scenario) {
+            const btnWith = document.getElementById('toggle-with');
+            const btnWithout = document.getElementById('toggle-without');
+            const descWith = document.getElementById('desc-with');
+            const descWithout = document.getElementById('desc-without');
+
+            if (scenario === 'with') {
+                btnWith.classList.add('active', 'bg-sky-600', 'text-white', 'border-sky-600');
+                btnWith.classList.remove('text-slate-500', 'bg-white');
+                btnWithout.classList.remove('active', 'bg-sky-600', 'text-white', 'border-sky-600');
+                btnWithout.classList.add('text-slate-500', 'bg-white');
+                
+                descWith.classList.remove('hidden');
+                descWith.classList.add('block');
+                descWithout.classList.remove('block');
+                descWithout.classList.add('hidden');
+            } else {
+                btnWithout.classList.add('active', 'bg-sky-600', 'text-white', 'border-sky-600');
+                btnWithout.classList.remove('text-slate-500', 'bg-white');
+                btnWith.classList.remove('active', 'bg-sky-600', 'text-white', 'border-sky-600');
+                btnWith.classList.add('text-slate-500', 'bg-white');
+                
+                descWithout.classList.remove('hidden');
+                descWithout.classList.add('block');
+                descWith.classList.remove('block');
+                descWith.classList.add('hidden');
+            }
+        }
+    </script>
+</body>
+</html>
